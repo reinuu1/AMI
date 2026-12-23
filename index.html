@@ -144,6 +144,8 @@ button:focus-visible{outline:2px solid var(--crem);outline-offset:4px}
 #nota .t{font-size:26px;line-height:1.380;color:var(--crem);margin-bottom:26px}
 
 /* 8 · final */
+#floare{opacity:0;transition:opacity 1.5s}#floare.on{opacity:1}
+#final p{text-shadow:0 0 10px #0c0419,0 0 22px #0c0419,0 0 34px #0c0419}
 
 #sunet{position:fixed;z-index:7;right:max(8px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));width:46px;height:46px;border:0;background:none;padding:12px;opacity:.75}
 #sunet svg{width:22px;height:22px;fill:none;stroke:var(--text1);stroke-width:1.800;stroke-linecap:round}
@@ -224,6 +226,7 @@ body.rosu #cald{opacity:1}
 <body>
 <div id="cald"></div>
 <canvas id="matase" aria-hidden="true"></canvas>
+<canvas id="floare" aria-hidden="true"></canvas>
 <canvas id="gl" aria-hidden="true"></canvas>
 
 <svg id="gradina" aria-hidden="true"></svg>
@@ -573,6 +576,123 @@ const Camp=(function(){
 })();
 </script>
 <script>
+/* Finalul: floarea mov din puncte de lumină, care crește sub numele ei. Tot ce se vede e calculat aici, fără imagini. */
+const Floare=(function(){
+  const c=document.querySelector("#floare"), PI=Math.PI, TAU=PI*2;
+  let gl=null, pP, pF, buf, quad, n=0, on=false, t=0, t0=0, aspC=0, W=1, H=1, rez=1, cad=0, sum=0, viz=0, gata=false;
+  let s0=7; const R=()=>{ s0=s0+0x6D2B79F5|0; let q=Math.imul(s0^s0>>>15,1|s0); q=q+Math.imul(q^q>>>7,61|q)^q; return ((q^q>>>14)>>>0)/4294967296; };
+  const G=()=>(R()+R()+R()-1.5)*.8, mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k), ease=k=>k<0?0:k>1?1:k*k*(3-2*k);
+  const ALB=[1,.93,1],LILA=[.80,.62,1],VIO=[.48,.20,1],MAG=[1,.16,.92],ALBASTRU=[.24,.16,1],GALB=[1,.62,.10];
+
+  /* un punct: centru, poziția deschisă, poziția închisă, când apare, cât durează, culoare, mărime, fluturare */
+  let D;
+  const pt=(ce,o,i,b,d,q,m,f=0)=>{ D.push(ce[0],ce[1],ce[2],o[0],o[1],o[2],i[0],i[1],i[2],q[0],q[1],q[2],b,d,m,f); };
+  const Z=[0,0,0], fix=(p,b,q,m,f=0)=>pt(p,Z,Z,b,.5,q,m,f);
+
+  function floare(ce,K,b,des,inc,rot){   // des = cât de multe puncte, inc = înclinarea
+    const cx=Math.cos(inc[0]),sx=Math.sin(inc[0]),cy=Math.cos(inc[1]),sy=Math.sin(inc[1]);
+    const as=(x,y,z)=>{ const y1=y*cx-z*sx, z1=y*sx+z*cx; return [(x*cy+z1*sy)*K,y1*K,(-x*sy+z1*cy)*K]; };
+    const pol=(r,a,z)=>as(Math.cos(a)*r,Math.sin(a)*r,z), P=10;
+    for(let p=0;p<P;p++){ const a0=rot+p/P*TAU, sep=p%2, L=sep?.93:1, m=Math.round(1250*des);
+      for(let i=0;i<m;i++){ const u=Math.pow(R(),.85), k=R(), v=k<.34?(R()<.5?-1:1)*(1-R()*R()*.12):k<.42?G()*.10:R()*2-1;
+        const w=.158*Math.pow(Math.sin(PI*Math.pow(u,.72)),.85)*(1+.05*Math.sin(u*40)), r=.26+u*(L-.26), x=r, y=v*w, ca=Math.cos(a0),sa=Math.sin(a0);
+        const z=.05+.10*Math.sin(u*PI)-.20*u*u-.06*v*v+(sep?-.05:0), marg=Math.abs(v)>.88;
+        const q=marg?mix(LILA,ALB,.55*R()+.2):k<.42?mix(VIO,ALB,.5):mix(mix(ALBASTRU,VIO,.4+R()*.6),LILA,.15+u*.75);
+        const ri=.05+.20*u, yi=y*.35;   // bobocul: petalele strânse în față
+        pt(ce,as(x*ca-y*sa,x*sa+y*ca,z),as(ri*Math.sin(PI*Math.min(1,u*1.05))*ca-yi*sa,ri*Math.sin(PI*Math.min(1,u*1.05))*sa+yi*ca,.06+u*.30),b+u*.15,2.5,q.map(v=>v*(marg?.95:.80)),marg?1.25:1.12,u*u*.12); } }
+    const fil=Math.round(175*Math.min(1,des*1.6)), pas=Math.max(10,Math.round(44*Math.sqrt(des)));
+    for(let f=0;f<fil;f++){ const a=rot+f/fil*TAU+G()*.03, L=.58+R()*.26, ph=R()*TAU, on=.035+R()*.05;
+      for(let i=0;i<pas;i++){ const u=(i+R()*.6)/pas, r=.27+u*(L-.27), aa=a+on*Math.sin(u*8+ph)*u*1.4;
+        pt(ce,pol(r,aa,.10+.10*Math.sin(u*2.4)-.02*u),pol(.03+u*.05,a,.12+u*.05),b+1.0+u*.35,1.9,(u<.55?mix(ALB,LILA,u*.6):mix(LILA,VIO,(u-.55)*1.9)).map(v=>v*(u<.5?.95:.8)),1.15,u*u); } }
+    for(let f=0;f<fil*.7;f++){ const a=R()*TAU; for(let i=0;i<pas*.35;i++){ const u=R(), r=.24+u*.13; pt(ce,pol(r,a,.15+u*.03),pol(.04,a,.12),b+.9,1.8,mix(MAG,ALB,u*.9),1.1,u*.3); } }
+    const m=Math.round(1700*des);
+    for(let i=0;i<m;i++){ const r=.265*Math.sqrt((i+.5)/m), a=i*2.39996; let sub=false; for(let s=0;s<5;s++){ const q=rot+.3+s/5*TAU,x=Math.cos(a-q)*r-.135,y=Math.sin(a-q)*r; if(x*x/.0022+y*y/.013<1) sub=true; } if(sub) continue; pt(ce,pol(r+G()*.004,a,.13+.07*(1-r*r*14)),pol(r*.25,a,.12),b+.7,1.7,(R()<.6?mix(MAG,VIO,R()*.6):mix(VIO,ALBASTRU,R()*.5)).map(v=>v*.85),1.1); }
+    for(let s=0;s<5;s++){ const a=rot+.3+s/5*TAU, ca=Math.cos(a),sa=Math.sin(a), e=Math.round(110*des)+6;
+      for(let i=0;i<e;i++){ const x=.135+G()*.022, y=G()*.075; pt(ce,as(x*ca-y*sa,x*sa+y*ca,.27),pol(.02,a,.14),b+1.7,1.2,mix(GALB,ALB,R()*.12).map(v=>v*.8),1.2); } }
+    for(let s=0;s<3;s++){ const a=rot+.9+s/3*TAU; for(let i=0;i<70*des+5;i++){ const u=R(); pt(ce,pol(u*.10+(u>.85?G()*.02:0),a,.30),pol(.01,a,.15),b+1.9,1.1,mix(MAG,ALB,.55),1.2); } }
+    pt(ce,[0,0,.02],Z,b+.4,2.2,[.30,.07,.46],K*470); pt(ce,[0,0,.03],Z,b+1,2,[.16,.02,.20],K*190);
+  }
+  const lin=(f,m,b,d,gr,q,sz)=>{ for(let i=0;i<m;i++){ const u=R(), p=f(u), a=R()*TAU, r=gr*Math.sqrt(R()); fix([p[0]+Math.cos(a)*r,p[1]+Math.sin(a)*r,(p[2]||0)+Math.sin(a*2)*r],b+u*d,q(u),sz); } };
+  function frunza(p,dir,L,b){ const ca0=Math.cos(dir),sa0=Math.sin(dir);
+    for(const [an,l] of [[-.75,.72],[0,1],[.75,.72]]){ const ca=Math.cos(dir+an),sa=Math.sin(dir+an);
+      for(let i=0;i<95;i++){ const u=R(), k=R(), v=k<.55?(R()<.5?-1:1):k<.75?0:R()*2-1, w=.17*Math.sin(PI*Math.pow(u,.7)), x=(.12+u*.88)*l*L, y=v*w*L; fix([p[0]+ca0*L*.12+x*ca-y*sa,p[1]+sa0*L*.12+x*sa+y*ca,.03+u*.03],b+u*.8,mix(ALBASTRU,VIO,R()).map(v=>v*(k<.55?.8:.4)),1.05); } } }
+  function carcel(p,dir,L,b,s){ for(let i=0;i<150;i++){ const u=i/150; let x,y; if(u<.4){ x=u/.4*L; y=0; } else { const k=(u-.4)/.6, r=L*.26*(1-k*.8), a=k*13; x=L+Math.sin(a)*r; y=s*(L*.26-Math.cos(a)*r); } const ca=Math.cos(dir),sa=Math.sin(dir); fix([p[0]+x*ca-y*sa,p[1]+x*sa+y*ca,.02],b+u*1.1,mix(VIO,MAG,.35).map(v=>v*.65),1); } }
+  function creanga(x,y,a,L,b,g){ const m=Math.round(L*(aspC<.8?520:400)); let px=x,py=y,q=a;   // rădăcini luminoase, ramificate
+    for(let i=0;i<m;i++){ q+=G()*.16; const s=L/m; px+=Math.cos(q)*s; py+=Math.sin(q)*s*.62; const u=i/m; fix([px+G()*.003,py+G()*.003,G()*.06],b+u*L*2.2,mix(VIO,ALBASTRU,.35+u*.6).map(v=>v*(1-u*.65)*(.35+g*.2)),.9+g*.12);
+      if(g>0&&R()<.016) creanga(px,py,q+(R()<.5?-1:1)*(.4+R()*.5),L*(.25+R()*.3),b+u*L*2.2,g-1); } }
+
+  function construieste(asp){ s0=7; D=[]; asp=Math.min(asp,2.4); aspC=innerWidth/innerHeight; const tel=asp<.8;
+    const ce=tel?[0,-.36,0]:[0,-.41,0], K=tel?Math.min(.325,asp*.72):.41, jos=-.93, rx=tel?.05:.09;
+    const st=u=>1-.92*ease((u-.52)/.34);
+    const tija=(u)=>[rx*(1-u)+Math.sin(u*PI*1.7)*.055*(1-u*.4),jos+(ce[1]-K*.30-jos)*u,-.05];
+    lin(tija,2200,.45,2.1,.006,u=>mix(VIO,MAG,.25+R()*.3).map(v=>v*.75*st(u)),1.15);
+    for(const s of [0,PI]) for(let i=0;i<1100;i++){ const u=R(), p=tija(u), a=u*17+s, r=.021*(1-u*.25); fix([p[0]+Math.cos(a)*r+G()*.0025,p[1]+G()*.003,p[2]+Math.sin(a)*r],.5+u*2.1,mix(LILA,VIO,.35+.3*Math.sin(a)).map(v=>v*.8*st(u)),1.1); }
+    [[.16,2.6],[.24,.5],[.36,2.8],[.10,.25]].forEach(([u,d],i)=>frunza(tija(u),d,tel?.085:.10,1.1+u*2));
+    [[.20,.15,1],[.30,3.0,-1]].forEach(([u,d,s])=>carcel(tija(u),d,.10,1.4+u*2,s));
+    const lat=tel?asp*.95:asp*.62; for(let i=0;i<(tel?15:10);i++){ const st=i%2?1:-1, a=(st>0?0:PI)+st*(-.12+R()*.85); creanga(rx,jos,a,lat*(.55+R()*.6),.1+R()*.3,2); }
+    for(const [x,y,r] of [[-.42,-.955,.09],[.45,-.965,.10],[.16,-.985,.06],[-.75,-.975,.12],[.80,-.98,.13]]) for(let i=0;i<150;i++){ const a=R()*TAU; fix([x*asp*(tel?1.6:1)+Math.cos(a)*r,y+Math.sin(a)*r*.13,0],2.6+R()*1.5,mix(ALBASTRU,VIO,R()).map(v=>v*.45),1); }
+    // vrejurile din margini, care se arcuiesc, și florile lor
+    for(const s of [-1,1]){ const x0=s*asp*1.0, vr=s<0?.93:.80, cap=s<0?[-asp*(tel?.90:.80),tel?.68:.42,0]:[asp*(tel?.93:.83),tel?.03:.10,0];
+      const arc=u=>{ if(u<.72){ const k=u/.72; return [x0-s*(.035*Math.sin(k*7)+.02),-1.02+(vr+1.02)*k,-.1]; } const k=(u-.72)/.28, xa=x0-s*(.035*Math.sin(7)+.02); return [xa+(cap[0]-xa)*(1-Math.cos(k*PI))/2,vr+Math.sin(k*PI)*.06*(1-k)+(cap[1]-vr)*k*k,-.1+.1*k]; };
+      lin(arc,tel?1700:2300,.8,3.2,.0075,u=>mix(ALBASTRU,VIO,R()*.9).map(v=>v*.75),1.05);
+      for(let i=0;i<9;i++){ const u=.12+i*.068, p=arc(u); frunza(p,s<0?(i%2?.5:1.1):(i%2?2.6:2.1),tel?.045:.07,1+u*3.2); }
+      floare(cap,tel?(s<0?.088:.105):.165,3.5+(s>0?.35:0),tel?.17:.26,[s<0?.35:.1,s<0?.35:-.5],s); }
+    { const f=tel?[asp*.70,-.74,0]:[asp*.44,-.60,0], g=tel?[-asp*.74,-.80,0]:[-asp*.42,-.66,0];   // două flori mici, jos
+      for(const [q,k,b] of [[f,tel?.075:.135,3.9],[g,tel?.062:.11,4.3]]){ lin(u=>[q[0]*(1-.10*(1-u)*(1-u))+Math.sin(u*5)*.012,-.97+(q[1]+.97)*u,-.05],420,1.6,2.2,.004,()=>VIO.map(v=>v*.7),1); floare(q,k,b,tel?.13:.20,[-.25,q[0]>0?-.3:.3],k*30); } }
+    floare(ce,K,2.35,1.15,[-.12,.10],PI/2);
+    for(let i=0;i<(tel?150:260);i++) fix([(R()*2-1)*asp*1.05,R()*2.1-1,-R()*.4],R()*4,mix(LILA,ALB,R()).map(v=>v*(.25+R()*.6)),.9+R()*R()*2.2);
+    for(let i=0;i<11;i++){ const x=(R()*2-1)*asp*.85,y=-.9+R()*.75,r=.006+R()*.009; for(let j=0;j<34;j++){ const a=R()*TAU; fix([x+Math.cos(a)*r,y+Math.sin(a)*r,.1],2.5+i*.25,mix(VIO,LILA,R()),.95); } }
+    n=D.length/16; gl.bindBuffer(gl.ARRAY_BUFFER,buf); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(D),gl.STATIC_DRAW); D=null; }
+
+  const VP=`precision highp float;attribute vec3 ce,de,in_,col;attribute vec4 x;uniform float t,time,asp,px;varying vec3 c;
+    void main(){ float k=clamp((t-x.x)/x.y,0.,1.);float e=k*k*(3.-2.*k);e+=.05*sin(k*3.1416)*k;
+      vec3 o=mix(in_,de,e);o*=1.+.018*sin(time*1.1)*step(.0001,dot(de,de));
+      float f=x.w*length(de);o+=f*.05*vec3(sin(time*1.7+de.y*60.+de.x*31.),cos(time*1.5+de.x*55.),sin(time*1.3+de.y*40.));
+      vec3 p=ce+o;float h=clamp((p.y+.95)*.8,0.,1.6);p.x+=h*(.011*sin(time*.62+ce.y*1.3)+.005*sin(time*1.37+ce.x*3.));p.y+=h*.004*sin(time*.9+ce.x*2.);
+      float an=.13*sin(time*.27),s=sin(an),q=cos(an);p=vec3(p.x*q+p.z*s,p.y,p.z*q-p.x*s);float w=1.-p.z*.28;
+      gl_Position=vec4(p.x/asp,p.y,0.,w);gl_PointSize=x.z*px/w;
+      float ap=smoothstep(0.,.35,t-x.x);float cl=.82+.18*sin(time*2.3+ce.x*90.+de.x*170.+de.y*130.);
+      c=col*ap*cl*(1.+.9*exp(-pow((t-x.x-.3)*2.6,2.))*step(x.z,9.)); }`;
+  const FP=`precision mediump float;varying vec3 c;void main(){float d=length(gl_PointCoord-.5)*2.;float m=max(0.,1.-d);m=m*m*(1.+m);gl_FragColor=vec4(c*m,0.);}`;
+  const VF=`attribute vec2 p;varying vec2 v;void main(){v=p;gl_Position=vec4(p,0.,1.);}`;
+  const FF=`precision highp float;varying vec2 v;uniform float asp,time,t;
+    float h(float n){return fract(sin(n*12.9898)*43758.5453);}float n1(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h(i),h(i+1.),f);}
+    void main(){ vec2 p=vec2(v.x*asp,v.y);float dv=time*.05;vec3 q=mix(vec3(.030,.008,.075),vec3(.012,.004,.035),smoothstep(-.2,1.,p.y));
+      float ap=smoothstep(.6,4.5,t);
+      for(int i=0;i<2;i++){ float fi=float(i),x=p.x*(1.+fi*.35)+fi*3.7;float y0=-.26+fi*.13+.10*sin(x*1.9+dv*2.+fi)+.05*sin(x*4.3-dv*3.);
+        float y=p.y-y0;float lat=pow(n1(x*1.7+dv*1.6+fi*9.),1.6)*1.5;float raze=.45+.55*n1(x*42.+dv*4.)*(.5+.5*n1(x*13.-dv*6.));float H=.34+.34*n1(x*2.3+7.-dv);
+        float a=smoothstep(-.015,.07,y)*exp(-max(y,0.)/H*1.55)*lat*raze;
+        q+=mix(vec3(.80,.07,.86),vec3(.20,.06,.95),smoothstep(.0,.75,y/H*.7))*a*(.86-fi*.24)*ap; }
+      float deal=-.235+.035*sin(p.x*2.6+1.)+.02*sin(p.x*6.1)+.012*n1(p.x*90.)+.01*n1(p.x*210.);
+      q=mix(vec3(.010,.003,.024)+vec3(.05,.012,.10)*smoothstep(-.55,-1.,p.y)*exp(-p.x*p.x*2.),q,smoothstep(-.004,.006,p.y-deal));
+      q+=(h(dot(gl_FragCoord.xy,vec2(.71,1.93)))-.5)/255.;gl_FragColor=vec4(q,1.); }`;
+
+  function pregateste(){ if(gl) return true; if(gata) return false; gata=true;
+    try{ gl=c.getContext("webgl",{alpha:false,antialias:false,powerPreference:"high-performance"}); if(!gl) return false;
+      const pr=(v,f)=>{ const p=gl.createProgram(); for(const [q,s] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){ const o=gl.createShader(q); gl.shaderSource(o,s); gl.compileShader(o); if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o)); gl.attachShader(p,o); } gl.linkProgram(p); if(!gl.getProgramParameter(p,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p)); const u={}; p.u=k=>u[k]||(u[k]=gl.getUniformLocation(p,k)); return p; };
+      pP=pr(VP,FP); pF=pr(VF,FF); buf=gl.createBuffer(); quad=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,quad); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+      c.addEventListener("webglcontextlost",e=>{ e.preventDefault(); on=false; gl=null; c.classList.remove("on"); });
+      construieste(innerWidth/innerHeight); return true;
+    }catch(e){ console.warn("floare",e.message); gl=null; return false; } }
+  function marime(){ W=innerWidth; H=innerHeight; const r=Math.min(devicePixelRatio||1,2)*rez; const w=Math.round(W*r),h=Math.round(H*r); if(c.width!==w||c.height!==h){ c.width=w; c.height=h; } if(Math.abs(W/H/aspC-1)>.12) construieste(W/H); }
+  function cadru(acum){ if(!on||!gl) return; const dt=Math.min(.05,(acum-t0)/1000); sum+=acum-t0; t0=acum; t+=dt; cad++;
+    if(cad===50){ api.fps=cad*1000/sum; if(api.fps<42&&rez>.6){ rez*=.8; marime(); } cad=sum=0; }   // telefon mai slab: scade doar rezoluția
+    const T=acum/1000%2000, A=W/H; gl.viewport(0,0,c.width,c.height); gl.disable(gl.BLEND);
+    for(let i=0;i<5;i++) gl.disableVertexAttribArray(i);
+    gl.useProgram(pF); gl.bindBuffer(gl.ARRAY_BUFFER,quad); let l=gl.getAttribLocation(pF,"p"); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
+    gl.uniform1f(pF.u("asp"),A); gl.uniform1f(pF.u("time"),T); gl.uniform1f(pF.u("t"),t); gl.drawArrays(gl.TRIANGLES,0,3); gl.disableVertexAttribArray(l);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE); gl.useProgram(pP); gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+    [["ce",3,0],["de",3,12],["in_",3,24],["col",3,36],["x",4,48]].forEach(([k,m,o])=>{ l=gl.getAttribLocation(pP,k); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l,m,gl.FLOAT,false,64,o); });
+    gl.uniform1f(pP.u("asp"),A); gl.uniform1f(pP.u("time"),T); gl.uniform1f(pP.u("t"),t); gl.uniform1f(pP.u("px"),c.height/844*1.75);
+    gl.drawArrays(gl.POINTS,0,n); requestAnimationFrame(cadru); }
+  const api={ fps:0, get puncte(){return n;}, get timp(){return t;}, sari:v=>t=v, pregateste,
+    start(calm){ if(!pregateste()) return false; clearTimeout(viz); on||(on=true,t0=performance.now(),requestAnimationFrame(cadru)); t=calm?9:0; cad=sum=0; marime(); c.classList.add("on"); return true; },
+    stop(){ if(!c.classList.contains("on")) return; c.classList.remove("on"); clearTimeout(viz); viz=setTimeout(()=>{ on=false; },1700); } };
+  addEventListener("resize",()=>{ if(on&&gl) marime(); });
+  return api;
+})();
+</script>
+<script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], R=Math.random, TAU=Math.PI*2;
 const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const cl=(v,a,b)=>v<a?a:v>b?b:v, somn=ms=>new Promise(r=>setTimeout(r,ms));
@@ -732,7 +852,7 @@ const INTRA={};
 function mergi(n){
   etapa=n; $$(".st").forEach(s=>{ const on=s.id===n; s.classList.toggle("on",on); s.inert=!on; });
   const c=P.cam; c.tyaw=0;c.yaw=((c.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI; c.tpitch=0;c.td=6.5;c.ty=0; P.u.ritm=1; P.u.tvis=1; document.body.classList.remove("bezna");
-  document.body.classList.toggle("rosu",n==="scris"); P.pauza=false; Matase(["ora","start","tort","erata"].includes(n),n==="tort"||n==="erata"); if(n!=="flori") Camp.stop(); if(n!=="flori"&&n!=="final"){ Gradina.arata(false); if(n!=="scris") Ninsoare(false); } INTRA[n]&&INTRA[n]();
+  document.body.classList.toggle("rosu",n==="scris"); P.pauza=false; Matase(["ora","start","tort","erata"].includes(n),n==="tort"||n==="erata"); if(n!=="flori") Camp.stop(); if(n!=="final") Floare.stop(); if(n!=="flori"&&n!=="final"){ Gradina.arata(false); if(n!=="scris") Ninsoare(false); } INTRA[n]&&INTRA[n]();
 }
 $$("[data-spre]").forEach(b=>b.addEventListener("click",()=>mergi(b.dataset.spre)));
 for(const [i,t] of [["sT",TEXTE.start.titlu],["sP",TEXTE.start.text],["pDe",PLIC.expeditor],["pCatre",PLIC.destinatar],["pUnde",PLIC.adresa],["flT",TEXTE.flori.titlu],["flP",TEXTE.flori.text],["urare",TEXTE.tort.titlu],["eT",ERATA.titlu],["eP",ERATA.inainte],["eC",ERATA.citat],["eV",ERATA.dupa],["eS",ERATA.stampila],["gT",TEXTE.galaxie.titlu],["hintG",TEXTE.galaxie.text],["fT",TEXTE.final.titlu],["fP",TEXTE.final.text]]) $("#"+i).textContent=t;
@@ -965,7 +1085,7 @@ nota.inert=true; nota.addEventListener("click",e=>{ if(e.target.id==="nB"&&nota.
   zona.addEventListener("pointerdown",e=>{ tras=[e.clientX,e.clientY]; miscat=0; });
   addEventListener("pointermove",e=>{ if(!tras||etapa!=="galaxie") return; const dx=e.clientX-tras[0],dy=e.clientY-tras[1]; tras=[e.clientX,e.clientY]; miscat+=Math.abs(dx)+Math.abs(dy); P.cam.tyaw+=dx*.008; P.cam.tpitch=cl(P.cam.tpitch+dy*.005,.04,.95); auto=-2; });
   zona.addEventListener("wheel",e=>{ e.preventDefault(); P.cam.td=cl(P.cam.td+e.deltaY*.006,6,14); },{passive:false});
-  INTRA.galaxie=()=>{ P.forma("galaxie",3.6); P.cam.tpitch=.3; P.cam.td=dist(); P.cam.ty=1.02; vaz.clear(); mare&&mare.remove(); mare=null; it.forEach(o=>o.b.classList.remove("vazut")); spune(); };
+  INTRA.galaxie=()=>{ setTimeout(()=>Floare.pregateste(),5200); P.forma("galaxie",3.6); P.cam.tpitch=.3; P.cam.td=dist(); P.cam.ty=1.02; vaz.clear(); mare&&mare.remove(); mare=null; it.forEach(o=>o.b.classList.remove("vazut")); spune(); };
   P.cadru=dt=>{ if(etapa!=="galaxie") return; auto+=dt; if(auto>0&&!tras&&!calm) P.cam.tyaw+=dt*.04;
     const gata=cl(P.u.t*2-1,0,1), s=P.u.spin, r0=ingust()?1.95:2.4;
     for(const o of it){ const a=o.a+s, q=r0+o.q*(ingust()?.65:.75), p=P.proiect(Math.cos(a)*q,-.5+Math.sin(s*5+o.a*3)*.05,Math.sin(a)*q); if(!p){ o.b.style.visibility="hidden"; continue; }
@@ -979,7 +1099,7 @@ INTRA.erata=async()=>{ S.fundal(); P.forma("scantei",2); P.u.tvis=.6; await somn
 
 /* 7 · final: florile cresc din nou, sub numele ei scris din lumini */
 let finalNr=0;
-INTRA.final=async()=>{ const eu=++finalNr; $("#gradina").classList.add("jos"); P.forma("nume",3); Gradina.creste(); Ninsoare(true); await somn(8000); if(etapa==="final"&&eu===finalNr) mergi("scris"); };
+INTRA.final=async()=>{ const eu=++finalNr; $("#gradina").classList.add("jos"); P.forma("nume",3); const mov=Floare.start(calm); if(mov) Gradina.arata(false); else Gradina.creste(); Ninsoare(true); await somn(mov?14500:8000); if(etapa==="final"&&eu===finalNr) mergi("scris"); };
 
 /* 8 · scrisoarea. Două atingeri rapide arată tot textul deodată. */
 (function(){
