@@ -17,6 +17,7 @@
   --scris:"Great Vibes","Segoe Script",cursive; --text:"EB Garamond",Georgia,serif;
 }
 *{box-sizing:border-box}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--noapte);color:var(--text1);font-family:var(--text);font-size:19px;
   -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
 body::before{content:"";position:fixed;inset:0;background:radial-gradient(130% 75% at 50% 108%,#43187a 0%,#1f0b3d 45%,transparent 78%);transition:opacity 1.2s}
@@ -144,6 +145,8 @@ button:focus-visible{outline:2px solid var(--crem);outline-offset:4px}
 #nota .t{font-size:26px;line-height:1.380;color:var(--crem);margin-bottom:26px}
 
 /* 8 · final */
+#fP{white-space:pre-line}@media(min-aspect-ratio:3/4){#final #fP{max-width:min(42em,60vw)}}
+@media(max-aspect-ratio:3/4){#final #fP{position:absolute;top:41vh;left:0;right:0;margin:0 auto;max-width:min(17.5em,80vw);font-size:clamp(15px,2.75vh,21px);line-height:1.35;text-wrap:balance}}
 #floare{opacity:0;transition:opacity 1.5s}#floare.on{opacity:1}
 #final p{text-shadow:0 0 10px #0c0419,0 0 22px #0c0419,0 0 34px #0c0419}
 
@@ -172,7 +175,7 @@ button:focus-visible{outline:2px solid var(--crem);outline-offset:4px}
 #flori h1,#flori p{text-shadow:0 0 18px #0b0614,0 0 34px #0b0614}
 /* câmpul: textele stau pe cer, unul câte unul */
 #camp{z-index:1;opacity:0;visibility:hidden;transition:opacity 1.4s,visibility 0s 1.4s;touch-action:none;cursor:pointer}#camp.on{opacity:1;visibility:visible;transition:opacity 1.4s}
-#flori.camp h1,#flori.camp #mesaj p,#flori.camp #flP{position:absolute;left:0;right:0;margin:0 auto;opacity:0;animation:none!important;transform:translateY(10px);transition:opacity 1.1s,transform 1.4s;text-shadow:0 1px 3px rgba(40,10,10,.55),0 0 22px rgba(40,10,20,.5)}
+#flori.camp h1,#flori.camp #mesaj p,#flori.camp #flP{position:absolute;left:0;right:0;margin:0 auto;opacity:.004;will-change:opacity,transform;animation:none!important;transform:translateY(10px);transition:opacity 1.1s,transform 1.4s;text-shadow:0 1px 3px rgba(40,10,10,.6),0 0 11px rgba(40,10,20,.55)}
 #flori.camp h1{top:max(9vh,env(safe-area-inset-top));clip-path:none;color:#fffaf0}
 #flori.camp #mesaj p{top:max(9vh,env(safe-area-inset-top));padding:0 26px;max-width:22em;font-size:clamp(23px,3.100vh,34px);line-height:1.3;color:#fffaf0;text-wrap:balance}#flori.camp #mesaj p:last-child{color:#ffe0a0}
 #flori.camp #mesaj p::before{content:"";position:absolute;inset:-34px -10px;z-index:-1;background:radial-gradient(closest-side,rgba(38,18,44,.62),rgba(38,18,44,.42) 55%,transparent)}#flori.camp #mesaj p:first-child::before{opacity:.45}
@@ -216,6 +219,8 @@ body.rosu #cald{opacity:1}
 #foaie{-webkit-mask-image:linear-gradient(transparent 0,#000 70px);mask-image:linear-gradient(transparent 0,#000 70px);width:100%;height:100%;overflow-y:auto;padding:72px 26px 50px;display:flex;flex-direction:column;align-items:center;background:radial-gradient(90% 80% at 50% 45%,rgba(20,3,9,.84),rgba(20,3,9,.4))}
 #litere{width:100%;max-width:580px;text-align:left;white-space:pre-wrap;font-size:22px;line-height:1.55;color:#fff1ea;margin:auto 0 0}
 #litere::first-line{font-family:var(--scris);font-size:48px;line-height:1.2;color:#ff9fae}
+#litere .semn{display:block;height:118px;width:auto;margin:22px 0 26px -4px;fill:#ffe9e2;stroke:#ffe9e2;stroke-width:2;stroke-linejoin:round;overflow:visible;transform:rotate(-3deg);filter:drop-shadow(0 0 9px rgba(255,84,112,.75))}
+#litere .scriesemn{animation:semneaza 2.3s cubic-bezier(.45,.05,.45,1) both}@keyframes semneaza{from{clip-path:inset(-15% 100% -15% -6%)}to{clip-path:inset(-15% -8% -15% -6%)}}
 #litere .cur{display:inline-block;width:2px;height:1em;background:#ff5470;vertical-align:-.15em;box-shadow:0 0 10px #ff5470;animation:clip 1s steps(2) infinite}
 @keyframes clip{50%{opacity:0}}
 #actScris{min-height:60px;margin:20px 0 auto;opacity:0;visibility:hidden;transition:opacity .8s}#actScris.vad{opacity:1;visibility:visible}
@@ -346,7 +351,7 @@ const TEXTE = {
   ], text: "Atinge câmpul și mai răsare o zambilă.", licurici: "pentru tine" },
   tort:    { titlu: "23, Amalia" },
   galaxie: { titlu: "Planurile noastre pe 2027", text: "Deschide globurile și cadourile", gata: "A mai rămas unul, chiar în brad" },
-  final:   { titlu: "La mulți ani", text: "Să ai un an frumos, cu multe flori și muzică bună." }
+  final:   { titlu: "La mulți ani", text: "Să ai un an bun, cu multă fericire, cea mai bună muzică, foarte multă iubire și progrese.\nSă fie anul tău!" }
 };
 
 /* Planurile din globuri și cadouri. `fel`: "glob" sau "cadou". */
@@ -622,7 +627,7 @@ const Floare=(function(){
       if(g>0&&R()<.016) creanga(px,py,q+(R()<.5?-1:1)*(.4+R()*.5),L*(.25+R()*.3),b+u*L*2.2,g-1); } }
 
   function construieste(asp){ s0=7; D=[]; asp=Math.min(asp,2.4); aspC=innerWidth/innerHeight; const tel=asp<.8;
-    const ce=tel?[0,-.36,0]:[0,-.41,0], K=tel?Math.min(.325,asp*.72):.41, jos=-.93, rx=tel?.05:.09;
+    const ce=tel?[0,-.425,0]:[0,-.41,0], K=tel?Math.min(.275,asp*.58):.41, jos=-.93, rx=tel?.05:.09;
     const st=u=>1-.92*ease((u-.52)/.34);
     const tija=(u)=>[rx*(1-u)+Math.sin(u*PI*1.7)*.055*(1-u*.4),jos+(ce[1]-K*.30-jos)*u,-.05];
     lin(tija,2200,.45,2.1,.006,u=>mix(VIO,MAG,.25+R()*.3).map(v=>v*.75*st(u)),1.15);
@@ -632,13 +637,13 @@ const Floare=(function(){
     const lat=tel?asp*.95:asp*.62; for(let i=0;i<(tel?15:10);i++){ const st=i%2?1:-1, a=(st>0?0:PI)+st*(-.12+R()*.85); creanga(rx,jos,a,lat*(.55+R()*.6),.1+R()*.3,2); }
     for(const [x,y,r] of [[-.42,-.955,.09],[.45,-.965,.10],[.16,-.985,.06],[-.75,-.975,.12],[.80,-.98,.13]]) for(let i=0;i<150;i++){ const a=R()*TAU; fix([x*asp*(tel?1.6:1)+Math.cos(a)*r,y+Math.sin(a)*r*.13,0],2.6+R()*1.5,mix(ALBASTRU,VIO,R()).map(v=>v*.45),1); }
     // vrejurile din margini, care se arcuiesc, și florile lor
-    for(const s of [-1,1]){ const x0=s*asp*1.0, vr=s<0?.93:.80, cap=s<0?[-asp*(tel?.90:.80),tel?.68:.42,0]:[asp*(tel?.93:.83),tel?.03:.10,0];
+    for(const s of [-1,1]){ const x0=s*asp*1.0, vr=s<0?.93:.80, cap=s<0?[tel?-asp+.092:-asp*.80,tel?.70:.42,0]:[tel?asp-.118:asp*.83,tel?-.185:.10,0];
       const arc=u=>{ if(u<.72){ const k=u/.72; return [x0-s*(.035*Math.sin(k*7)+.02),-1.02+(vr+1.02)*k,-.1]; } const k=(u-.72)/.28, xa=x0-s*(.035*Math.sin(7)+.02); return [xa+(cap[0]-xa)*(1-Math.cos(k*PI))/2,vr+Math.sin(k*PI)*.06*(1-k)+(cap[1]-vr)*k*k,-.1+.1*k]; };
       lin(arc,tel?1700:2300,.8,3.2,.0075,u=>mix(ALBASTRU,VIO,R()*.9).map(v=>v*.75),1.05);
       for(let i=0;i<9;i++){ const u=.12+i*.068, p=arc(u); frunza(p,s<0?(i%2?.5:1.1):(i%2?2.6:2.1),tel?.045:.07,1+u*3.2); }
-      floare(cap,tel?(s<0?.088:.105):.165,3.5+(s>0?.35:0),tel?.17:.26,[s<0?.35:.1,s<0?.35:-.5],s); }
-    { const f=tel?[asp*.70,-.74,0]:[asp*.44,-.60,0], g=tel?[-asp*.74,-.80,0]:[-asp*.42,-.66,0];   // două flori mici, jos
-      for(const [q,k,b] of [[f,tel?.075:.135,3.9],[g,tel?.062:.11,4.3]]){ lin(u=>[q[0]*(1-.10*(1-u)*(1-u))+Math.sin(u*5)*.012,-.97+(q[1]+.97)*u,-.05],420,1.6,2.2,.004,()=>VIO.map(v=>v*.7),1); floare(q,k,b,tel?.13:.20,[-.25,q[0]>0?-.3:.3],k*30); } }
+      floare(cap,tel?(s<0?.078:.10):.165,3.5+(s>0?.35:0),tel?.24:.26,[s<0?.35:.1,s<0?.35:-.5],s); }
+    { const f=tel?[asp-.160,-.745,0]:[asp*.44,-.60,0], g=tel?[-asp+.146,-.66,0]:[-asp*.42,-.66,0];   // două flori mici, jos
+      for(const [q,k,b] of [[f,tel?.145:.135,3.9],[g,tel?.130:.11,4.3]]){ lin(u=>[q[0]*(1-.10*(1-u)*(1-u))+Math.sin(u*5)*.012,-.97+(q[1]+.97)*u,-.05],420,1.6,2.2,.004,()=>VIO.map(v=>v*.7),1); floare(q,k,b,tel?.30:.20,[-.25,q[0]>0?-.3:.3],k*30); } }
     floare(ce,K,2.35,1.15,[-.12,.10],PI/2);
     for(let i=0;i<(tel?150:260);i++) fix([(R()*2-1)*asp*1.05,R()*2.1-1,-R()*.4],R()*4,mix(LILA,ALB,R()).map(v=>v*(.25+R()*.6)),.9+R()*R()*2.2);
     for(let i=0;i<11;i++){ const x=(R()*2-1)*asp*.85,y=-.9+R()*.75,r=.006+R()*.009; for(let j=0;j<34;j++){ const a=R()*TAU; fix([x+Math.cos(a)*r,y+Math.sin(a)*r,.1],2.5+i*.25,mix(VIO,LILA,R()),.95); } }
@@ -804,7 +809,7 @@ const P=(function(){
     gl.uniform3fv(loc.hc,u.hc); gl.uniform1f(loc.vis,u.vis); gl.uniform1f(loc.swirl,calm?.25:1);
     gl.drawArrays(gl.POINTS,0,N); P.cadru&&P.cadru(dt); requestAnimationFrame(cadru);
   }
-  marime(); addEventListener("resize",()=>{ const w=W; marime(); if(W!==w&&curenta&&curenta!=="galaxie") forma(curenta,.8); });
+  marime(); addEventListener("resize",()=>{ const v=asp(); marime(); if(Math.abs(asp()/v-1)>.02&&curenta&&curenta!=="galaxie") forma(curenta,.8); });
   // pornim din scântei împrăștiate
   { const f=FORME.scantei(); for(let i=0;i<N;i++){ const [p,q]=f(i); A.set(p,i*4);B.set(p,i*4);CA.set([0,0,0],i*3);CB.set(q,i*3);} ["a","b","ca","cb"].forEach(urca); u.t=0; curenta="scantei"; }
   requestAnimationFrame(cadru);
@@ -1049,7 +1054,7 @@ INTRA.flori=async()=>{ await Promise.race([Camp.gata,somn(6000)]); if(etapa!=="f
     flacari.style.transform=`translateX(${rasuflari*3}px)`; $$(".flac").forEach(f=>{ f.style.animationPlayState=rasuflari>.1?"paused":"running"; f.parentNode.style.opacity=1-energie*.65; f.style.scale=`${1-energie*.3} ${1-energie*.55}`; f.style.rotate=rasuflari*38+"deg"; });
     if(energie>=1) stinge(); else requestAnimationFrame(bucla); }
   async function stinge(){ stins=true; tine=false; S.sufla(0); tineB.style.setProperty("--e","0%");
-    svg.classList.remove("arde"); svg.classList.add("stins"); document.body.classList.add("bezna"); P.u.tvis=0; act.classList.remove("vad"); sub.textContent=""; navigator.vibrate&&navigator.vibrate(60);
+    svg.classList.remove("arde"); svg.classList.add("stins"); document.body.classList.add("bezna"); setTimeout(()=>Floare.pregateste(),950); P.u.tvis=0; act.classList.remove("vad"); sub.textContent=""; navigator.vibrate&&navigator.vibrate(60);
     await somn(1500); if(etapa!=="tort") return; document.body.classList.remove("bezna"); P.u.tvis=1; const r=svg.getBoundingClientRect(); S.fundal();
     $$(".flac").forEach(f=>{f.style.cssText="";f.parentNode.style.opacity="";}); sub.textContent="Sper să se împlinească."; act.innerHTML=""; const b=document.createElement("button"); b.className="b"; b.textContent="Mai departe"; b.onclick=()=>mergi("erata"); act.append(b); act.classList.add("vad"); }
 })();
@@ -1073,7 +1078,9 @@ function inchideNota(){ if(!nota.classList.contains("on")) return; nota.classLis
 nota.inert=true; nota.addEventListener("click",e=>{ if(e.target.id==="nB"&&nota.classList.contains("mare")){ inapoi=null; inchideNota(); mergi("final"); } else if(e.target===nota||e.target.id==="nB") inchideNota(); });
 (function(){
   const zona=$("#plutesc"), hint=$("#hintG"), n=PLANURI.length; let tras=null,miscat=0,vaz=new Set(),auto=0,mare=null;
-  const ingust=()=>innerWidth<innerHeight, dist=()=>ingust()?11.2:8.9;
+  const ingust=()=>innerWidth<innerHeight, cerc=()=>{ if(!ingust()) return [2.4,3.15]; const k=cl((innerWidth/innerHeight-.46)/.13,0,1); return [1.72+.23*k,2.2+.4*k]; },
+    dist=()=>{ if(!ingust()) return 8.9; const q=cerc()[1], l=Math.max(.6,1-80/innerWidth); return cl(Math.hypot(2.1445*q/(innerWidth/innerHeight*l),q)+.1,10.6,16); };
+  addEventListener("resize",()=>{ if(etapa==="galaxie") P.cam.td=dist(); });
   const spune=()=>hint.textContent=vaz.size<1?TEXTE.galaxie.text:vaz.size<n?`${vaz.size} din ${n} deschise`:TEXTE.galaxie.gata;
   const it=PLANURI.map((o,i)=>{ const b=document.createElement("button"); b.className="obiect"; b.innerHTML=obiect(o.fel,i,false); b.setAttribute("aria-label",(o.fel==="glob"?"Globul ":"Cadoul ")+(i+1)); zona.append(b);
     b.addEventListener("click",()=>{ if(miscat>10) return; b.classList.add("vazut"); vaz.add(i); if(vaz.size<n) spune(); deschideNota(o,i,b); });
@@ -1084,11 +1091,11 @@ nota.inert=true; nota.addEventListener("click",e=>{ if(e.target.id==="nB"&&nota.
   const stop=()=>tras=null; addEventListener("pointerup",stop); addEventListener("pointercancel",stop);
   zona.addEventListener("pointerdown",e=>{ tras=[e.clientX,e.clientY]; miscat=0; });
   addEventListener("pointermove",e=>{ if(!tras||etapa!=="galaxie") return; const dx=e.clientX-tras[0],dy=e.clientY-tras[1]; tras=[e.clientX,e.clientY]; miscat+=Math.abs(dx)+Math.abs(dy); P.cam.tyaw+=dx*.008; P.cam.tpitch=cl(P.cam.tpitch+dy*.005,.04,.95); auto=-2; });
-  zona.addEventListener("wheel",e=>{ e.preventDefault(); P.cam.td=cl(P.cam.td+e.deltaY*.006,6,14); },{passive:false});
-  INTRA.galaxie=()=>{ setTimeout(()=>Floare.pregateste(),5200); P.forma("galaxie",3.6); P.cam.tpitch=.3; P.cam.td=dist(); P.cam.ty=1.02; vaz.clear(); mare&&mare.remove(); mare=null; it.forEach(o=>o.b.classList.remove("vazut")); spune(); };
+  zona.addEventListener("wheel",e=>{ e.preventDefault(); P.cam.td=cl(P.cam.td+e.deltaY*.006,6,16); },{passive:false});
+  INTRA.galaxie=()=>{ P.forma("galaxie",3.6); P.cam.tpitch=.3; P.cam.td=dist(); P.cam.ty=1.02; vaz.clear(); mare&&mare.remove(); mare=null; it.forEach(o=>o.b.classList.remove("vazut")); spune(); };
   P.cadru=dt=>{ if(etapa!=="galaxie") return; auto+=dt; if(auto>0&&!tras&&!calm) P.cam.tyaw+=dt*.04;
-    const gata=cl(P.u.t*2-1,0,1), s=P.u.spin, r0=ingust()?1.95:2.4;
-    for(const o of it){ const a=o.a+s, q=r0+o.q*(ingust()?.65:.75), p=P.proiect(Math.cos(a)*q,-.5+Math.sin(s*5+o.a*3)*.05,Math.sin(a)*q); if(!p){ o.b.style.visibility="hidden"; continue; }
+    const gata=cl(P.u.t*2-1,0,1), s=P.u.spin, [r0,r1]=cerc();
+    for(const o of it){ const a=o.a+s, q=o.q?r1:r0, p=P.proiect(Math.cos(a)*q,-.5+Math.sin(s*5+o.a*3)*.05,Math.sin(a)*q); if(!p){ o.b.style.visibility="hidden"; continue; }
       const k=cl(P.cam.d/p.w,.55,1.6)*(ingust()?.8:1); o.b.style.visibility=gata?"visible":"hidden"; o.b.style.opacity=gata*cl(1.75-p.w/P.cam.d*.85,.78,1); o.b.style.zIndex=100-p.w*5|0; o.b.style.transform=`translate(${p.x}px,${p.y}px) translate(-50%,-50%) scale(${k})`; }
     if(mare){ const q=P.proiect(0,.95,0); if(q){ mare.style.transform=`translate(${q.x}px,${q.y}px) translate(-50%,-50%) scale(${ingust()?.85:1})`; mare.style.zIndex=150; } }
   };
@@ -1096,6 +1103,10 @@ nota.inert=true; nota.addEventListener("click",e=>{ if(e.target.id==="nB"&&nota.
 
 /* erata: ștampila cade cu un bufnet mic */
 INTRA.erata=async()=>{ S.fundal(); P.forma("scantei",2); P.u.tvis=.6; await somn(5950); if(etapa==="erata"){ S.clinchet(41); S.clinchet(48); navigator.vibrate&&navigator.vibrate(35); } };
+
+/* Safari își ascunde și arată barele: dacă ecranul s-a schimbat fără să anunțe, remăsurăm. Fără mărire din greșeală cu două degete. */
+{ const m=()=>{ const r=$("#gl").getBoundingClientRect(); return innerWidth+"x"+innerHeight+"x"+(r.height|0); }; let v=m(); setInterval(()=>{ const q=m(); if(q!==v){ v=q; dispatchEvent(new Event("resize")); } },500);
+  for(const e of ["gesturestart","gesturechange"]) document.addEventListener(e,x=>x.preventDefault(),{passive:false}); }
 
 /* 7 · final: florile cresc din nou, sub numele ei scris din lumini */
 let finalNr=0;
@@ -1107,9 +1118,14 @@ INTRA.final=async()=>{ const eu=++finalNr; $("#gradina").classList.add("jos"); P
   L.setAttribute("aria-label",SCRISOARE);
   f.addEventListener("click",()=>{ const t=performance.now(); if(t-ultima<450) sari=true; ultima=t; });
   INTRA.scris=async()=>{ const eu=++rand; P.forma("inimaR",3); P.u.tvis=.6; act.classList.remove("vad"); f.scrollTop=0;
-    const t=document.createTextNode(""),c=document.createElement("i"); c.className="cur"; L.replaceChildren(t,c); await somn(2200); sari=false;
-    for(const ch of txt){ if(eu!==rand||etapa!=="scris") return; if(sari) break; t.data+=ch; const jos=c.getBoundingClientRect().bottom; if(jos>innerHeight*.8) f.scrollTop+=jos-innerHeight*.8; await somn(ch==="\n"?260:/[.,]/.test(ch)?190:30); }
-    if(eu!==rand||etapa!=="scris") return; L.textContent=txt; act.classList.add("vad"); };
+    const c=document.createElement("i"); c.className="cur"; L.replaceChildren(c); await somn(2200); sari=false;
+    const viu=()=>eu===rand&&etapa==="scris", coboara=e=>{ const jos=e.getBoundingClientRect().bottom; if(jos>innerHeight*.8) f.scrollTop+=jos-innerHeight*.8; };
+    // „Andrei” se scrie de mână: în locul lui se desenează semnătura
+    const [unu,doi]=txt.split(/\nAndrei(?=\n)/).map(q=>q.trim()), semn=$("#plic .semn").cloneNode(true); semn.setAttribute("role","img"); semn.removeAttribute("aria-hidden"); semn.setAttribute("aria-label","Andrei");
+    const scrie=async q=>{ const t=document.createTextNode(""); c.before(t); for(const ch of q){ if(!viu()||sari) return; t.data+=ch; coboara(c); await somn(ch==="\n"?260:/[.,]/.test(ch)?190:30); } };
+    await scrie(unu);
+    if(viu()&&!sari&&doi){ await somn(500); if(viu()&&!sari){ c.before(semn); coboara(semn); semn.classList.add("scriesemn"); for(let k=0;k<27&&viu()&&!sari;k++) await somn(100); } if(viu()&&!sari) await scrie(doi); }
+    if(!viu()) return; semn.classList.remove("scriesemn"); L.replaceChildren(...(doi?[unu,semn,doi]:[txt])); act.classList.add("vad"); };
 })();
 
 Promise.race([document.fonts.load('60px "Great Vibes"',"Aă").catch(()=>{}),somn(2500)]).then(()=>mergi("ora"));
